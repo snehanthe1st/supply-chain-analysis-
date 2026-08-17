@@ -1,0 +1,78 @@
+SQL boy upload you file 
+SELECT *
+#FROM supply_chain_analysis
+#LIMIT 10;
+
+SELECT COUNT(*)
+FROM supply_chain_analysis;
+
+SELECT
+    profit_status,
+    COUNT(*) AS order_count
+FROM supply_chain_analysis
+GROUP BY profit_status
+ORDER BY order_count DESC;
+
+SELECT
+    ROUND(discountapplied * 100, 0) AS discount_percent,
+    COUNT(*) AS orders,
+    ROUND(SUM(sales), 2) AS total_sales,
+    ROUND(SUM(profit), 2) AS total_profit,
+    ROUND(AVG(profit_margin) * 100, 2) AS avg_profit_margin
+FROM supply_chain_analysis
+GROUP BY ROUND(discountapplied * 100, 0)
+ORDER BY discount_percent;
+
+SELECT
+    saleschannel,
+    COUNT(*) AS orders,
+    SUM(orderquantity) AS quantity_sold,
+    ROUND(SUM(sales), 2) AS total_sales,
+    ROUND(SUM(profit), 2) AS total_profit,
+    ROUND(AVG(profit_margin) * 100, 2) AS avg_profit_margin
+FROM supply_chain_analysis
+GROUP BY saleschannel
+ORDER BY total_profit DESC;
+
+SELECT
+    warehousecode,
+    COUNT(*) AS orders,
+    SUM(orderquantity) AS quantity_sold,
+    ROUND(SUM(sales), 2) AS total_sales,
+    ROUND(SUM(profit), 2) AS total_profit,
+    ROUND(AVG(profit_margin) * 100, 2) AS avg_profit_margin,
+    ROUND(AVG(delivery_days), 2) AS avg_delivery_days
+FROM supply_chain_analysis
+GROUP BY warehousecode
+ORDER BY total_profit DESC;
+
+SELECT
+    productid,
+    COUNT(*) AS orders,
+    SUM(orderquantity) AS quantity_sold,
+    ROUND(SUM(sales), 2) AS total_sales,
+    ROUND(SUM(profit), 2) AS total_profit,
+    ROUND(AVG(profit_margin) * 100, 2) AS avg_profit_margin
+FROM supply_chain_analysis
+GROUP BY productid
+HAVING SUM(sales) > (
+    SELECT AVG(product_sales)
+    FROM (
+        SELECT SUM(sales) AS product_sales
+        FROM supply_chain_analysis
+        GROUP BY productid
+    ) AS product_summary
+)
+AND AVG(profit_margin) < (
+    SELECT AVG(profit_margin)
+    FROM supply_chain_analysis
+)
+ORDER BY total_sales DESC;
+
+
+
+
+
+
+
+
